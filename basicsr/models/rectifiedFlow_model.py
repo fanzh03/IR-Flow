@@ -249,18 +249,15 @@ class RFOdeModel(BaseModel):
         cv2.imwrite(os.path.join(self.opt['path']['val_images'], f'val_{current_step}.png'), final_image)
 
     def multi_step_consistency_constraints(self, sde, x, gt):
-        self.model.eval()
-        with torch.no_grad():
-            K = np.random.randint(2, 11)
-            h = 1000 / K
-            x_i = x
-            for i in list(reversed(range(1, K + 1))):
-                w_i = 1 / i
-                t_i = torch.tensor(i * h).long().unsqueeze(0)
-                d_i = sde.score_fn(x_i, t_i)
-                x_i = x_i - w_i * d_i
+        K = np.random.randint(2, 5)
+        h = 1000 / K
+        x_i = x
+        for i in list(reversed(range(1, K + 1))):
+            w_i = 1 / i
+            t_i = torch.tensor(i * h).long().unsqueeze(0)
+            d_i = sde.score_fn(x_i, t_i)
+            x_i = x_i - w_i * d_i
         loss = self.loss_fn(x_i, gt)
-        self.model.train()
         return loss
 
     def tensor_to_cv2_image(self, tensor_img):
